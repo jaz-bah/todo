@@ -19,3 +19,9 @@ export interface ITodoPayload {
   task: string;
   description: string;
 }
+
+
+export interface ITodoOrder {
+  userId: mongoose.Types.ObjectId;
+  order: mongoose.Types.ObjectId[];
+}

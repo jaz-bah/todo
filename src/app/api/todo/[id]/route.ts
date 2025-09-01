@@ -1,6 +1,7 @@
 import { authOptions } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import Todo from "@/models/todo.model";
+import TodoOrder from "@/models/todoOrder.model";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
@@ -25,6 +26,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     todo.task = task;
     todo.description = description;
     await todo.save();
+
     return NextResponse.json(
       {
         message: "Todo updated successfully",
@@ -68,6 +70,15 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
     await todo.deleteOne({ _id: id });
+    const todoOrder = await TodoOrder.findOne({ userId });
+    if (todoOrder) {
+      const index = todoOrder.order.indexOf(id);
+      if (index !== -1) {
+        todoOrder.order.splice(index, 1);
+        await todoOrder.save();
+      }
+    }
+    
     return NextResponse.json(
       {
         message: "Todo deleted successfully",
